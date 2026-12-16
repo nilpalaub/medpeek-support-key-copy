@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex,nofollow" />
+    <meta name="referrer" content="no-referrer" />
+    <meta http-equiv="Cache-Control" content="no-store" />
+    <title>Copy support key · MedPeek</title>
+    <link rel="icon" href="/favicon.png" />
+    <style>
+      :root {
+        color-scheme: light;
+        --primary: #013859;
+        --accent: #e97451;
+        --bg: #f4f7fa;
+        --card: #ffffff;
+        --muted: #5a6b7d;
+        --border: #d7dee7;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        display: grid;
+        place-items: center;
+        padding: 24px;
+        font-family: "Segoe UI", Helvetica, Arial, sans-serif;
+        background:
+          radial-gradient(circle at top left, rgba(233, 116, 81, 0.16), transparent 40%),
+          linear-gradient(180deg, #e8eef3 0%, var(--bg) 55%, #eef3f7 100%);
+        color: var(--primary);
+      }
+      .card {
+        width: 100%;
+        max-width: 480px;
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 18px;
+        padding: 28px 24px 24px;
+        box-shadow: 0 18px 40px rgba(1, 56, 89, 0.12);
+        text-align: center;
+      }
+      img {
+        height: 56px;
+        width: auto;
+        display: block;
+        margin: 0 auto 18px;
+      }
+      h1 {
+        margin: 0 0 8px;
+        font-size: 1.25rem;
+        letter-spacing: -0.02em;
+      }
+      p {
+        margin: 0 0 18px;
+        color: var(--muted);
+        font-size: 0.95rem;
+        line-height: 1.5;
+      }
+      .key {
+        margin: 0 0 16px;
+        padding: 14px 12px;
+        border-radius: 12px;
+        background: #0f1c2a;
+        color: #e8f4ff;
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        font-size: 0.8rem;
+        word-break: break-all;
+        user-select: all;
+      }
+      button {
+        appearance: none;
+        border: 0;
+        border-radius: 999px;
+        background: var(--accent);
+        color: #fff;
+        font-weight: 700;
+        font-size: 0.95rem;
+        padding: 12px 18px;
+        cursor: pointer;
+        min-width: 160px;
+      }
+      button:hover { background: #d66f50; }
+      button:disabled { opacity: 0.7; cursor: default; }
+      .status {
+        margin-top: 14px;
+        min-height: 1.25rem;
+        font-size: 0.9rem;
+        color: var(--muted);
+      }
+      .status.ok { color: #1f9d6a; font-weight: 600; }
+      .status.err { color: #b42318; font-weight: 600; }
+    </style>
+  </head>
+  <body>
+    <main class="card">
+      <img src="https://www.medpeeksolutions.com/images/logo_vertical.png" alt="MedPeek" />
+      <h1>Remote support key</h1>
+      <p id="lead">Copy this one-time key, then paste it in the MedPeek app under Remote Support.</p>
+      <div class="key" id="key" hidden></div>
+      <button type="button" id="copy" hidden>Copy to clipboard</button>
+      <div class="status" id="status" role="status"></div>
+    </main>
+    <script>
+      (function () {
+        var KEY_RE = /^tskey-[A-Za-z0-9_-]{8,}$/;
+        var keyEl = document.getElementById("key");
+        var copyBtn = document.getElementById("copy");
+        var statusEl = document.getElementById("status");
+        var leadEl = document.getElementById("lead");
+        var raw = "";
+        try {
+          raw = decodeURIComponent((location.hash || "").replace(/^#/, "")).trim();
+        } catch (err) {
+          raw = "";
+        }
+        if (location.hash) {
+          history.replaceState(null, "", location.pathname + location.search);
+        }
+
+        function setStatus(message, kind) {
+          statusEl.textContent = message;
+          statusEl.className = "status" + (kind ? " " + kind : "");
+        }
+
+        async function copyKey() {
+          try {
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+              await navigator.clipboard.writeText(raw);
+            } else {
+              var range = document.createRange();
+              range.selectNodeContents(keyEl);
+              var selection = window.getSelection();
+              selection.removeAllRanges();
+              selection.addRange(range);
+              document.execCommand("copy");
+              selection.removeAllRanges();
+            }
+            setStatus("Copied — you can close this tab and paste in the app.", "ok");
+            copyBtn.textContent = "Copied";
+            copyBtn.disabled = true;
+            setTimeout(function () {
+              copyBtn.textContent = "Copy to clipboard";
+              copyBtn.disabled = false;
+            }, 2000);
+          } catch (err) {
+            setStatus("Could not copy automatically. Select the key above and copy it manually.", "err");
+          }
+        }
+
+        if (!KEY_RE.test(raw)) {
+          leadEl.textContent =
+            "Open this page from the Copy button in your MedPeek support email.";
+          setStatus("No support key found in this link.", "err");
+          return;
+        }
+
+        keyEl.hidden = false;
+        copyBtn.hidden = false;
+        keyEl.textContent = raw;
+        copyBtn.addEventListener("click", function () {
+          void copyKey();
+        });
+        void copyKey();
+      })();
+    </script>
+  </body>
+</html>
